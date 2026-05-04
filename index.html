@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Notes - Landing Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            background: linear-gradient(180deg, #1f2230, #181a20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #00e5ff;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b0b8c1;
+            font-size: 1.15rem;
+            margin-bottom: 2.5rem;
+            font-weight: 400;
+        }
+
+        .note-demo {
+            background: #23262f;
+            max-width: 420px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 2.5rem 2rem 2rem 2rem;
+            border-radius: 16px;
+            border: 1.5px solid #23262f;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+      
+
+        button {
+            background: #00e5ff;
+            color: #181a20;
+            border: none;
+            border-radius: 8px;
+            padding: 0.95rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s, transform 0.12s;
+            box-shadow: 0 2px 8px #00e5ff22;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover, button:focus {
+            background: #00b8cc;
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        @media (max-width: 500px) {
+            .note-demo {
+                max-width: 98vw;
+                padding: 1.2rem 0.7rem 1rem 0.7rem;
+                border-radius: 10px;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="note-demo">
+        <h1>Neon Notes</h1>
+        <div class="subtitle">
+            Capture your thoughts instantly.<br>
+            Organize, edit, and access your notes anywhere.
+        </div>
+       
+        <button id="btn">Start Taking Notes</button>
+    </div>
+</body>
+<script type="module">
+    document.getElementById('btn').addEventListener('click', () => {
+        window.location.href = '/add-note.html';
+    });
+</script>
+</html>

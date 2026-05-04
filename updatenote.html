@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+        background: linear-gradient(180deg, #1f2230, #181a20);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+    }
+    .header {
+        width: 100%;
+        max-width: 800px;
+        padding: 2rem;
+        box-sizing: border-box;
+        text-align: center;
+        color: #00e5ff;
+    }
+    form {
+        background: #23262f;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+        padding: 2rem;
+        max-width: 500px;
+        width: 100%;
+        margin: 2rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+    label {
+        color: #00e5ff;
+        font-weight: 500;
+        margin-bottom: 0.3rem;
+    }
+    input[type="text"], textarea {
+        background: #181a20;
+        color: #fff;
+        border: 1px solid #333;
+        border-radius: 6px;
+        padding: 0.8rem;
+        font-size: 1rem;
+        resize: vertical;
+        margin-bottom: 0.5rem;
+    }
+    input[type="text"]:focus, textarea:focus {
+        outline: none;
+        border-color: #00e5ff;
+        box-shadow: 0 0 0 2px #00e5ff33;
+    }
+    button {
+        background: #00e5ff;
+        color: #181a20;
+        border: none;
+        border-radius: 8px;
+        padding: 0.95rem 1.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0 0.5rem;
+        transition: background 0.2s;
+    }
+    button:hover {
+        background: #00bcd4;
+    }
+    @media (max-width: 600px) {
+        .header {
+            padding: 1rem;
+        }
+        form {
+            padding: 1rem;
+        }
+        button {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            margin: 0 0.25rem;
+        }
+    }
+</style>
+<body>
+    <form action="" id="note-form">
+        <h1>Create a New Note</h1>
+        <label for="note-title">Title</label>
+        <input type="text" id="note-title" name="note-title" placeholder="Enter note title" required>
+
+        <label for="note-content">Content</label>
+        <textarea id="note-content" name="note-content" rows="10" placeholder="Write your note here..." required></textarea>
+
+        <button type="submit" id="saveBtn">Save Note</button>    
+    </form>
+</body>
+<script type="module">
+    // JavaScript code for handling note update can be added here
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            updateDoc 
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"; 
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4F9GE0JZpHQM1AG99lk42pWNpVkIu-PI",
+            authDomain: "note-b12e1.firebaseapp.com",
+            projectId: "note-b12e1",
+            storageBucket: "note-b12e1.firebasestorage.app",
+            messagingSenderId: "415836530020",
+            appId: "1:415836530020:web:43f632b8db64554102c671",
+            measurementId: "G-DPKBK9YLEH"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const urlParams = new URLSearchParams(window.location.search);
+        const noteId = urlParams.get('id');
+        const docRef = doc(db, "notes", noteId);
+        async function loadNote() {
+            if (noteId) {
+                const noteRef = doc(db, "notes", noteId);
+                const noteSnap = await getDoc(noteRef);
+                if (noteSnap.exists()) {
+                    document.getElementById('note-title').value = noteSnap.data().title;
+                    document.getElementById('note-content').value = noteSnap.data().content;
+                } else {
+                    alert("No such note!");
+                }
+            }
+        }
+        loadNote();
+
+        document.getElementById('note-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('note-title').value;
+            const content = document.getElementById('note-content').value;
+            if (noteId) {
+                await updateDoc(docRef, {
+                    title: title,
+                    content: content
+                });
+                alert("Note updated successfully!");
+            } else {
+                alert("Note ID is missing.");
+            }window.location.href = "singlenote.html";
+        });
+</script>
+</html>

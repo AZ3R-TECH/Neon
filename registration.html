@@ -1,0 +1,195 @@
+<html lang="en">
+  <head>
+    <style>
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    background: #181a20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #00e5ff;
+    font-size: 2.2rem;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+form {
+    background: #23262f;
+    max-width: 420px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    border-radius: 16px;
+    border: 1.5px solid #23262f;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+label {
+    font-size: 1.05rem;
+    color: #fff;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+input {
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid #393e46;
+    font-size: 1.05rem;
+    background: #181a20;
+    color: #fff;
+    margin-bottom: 0.2rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+}
+
+input:focus {
+    border-color: #00e5ff;
+    box-shadow: 0 0 0 2px #00e5ff33;
+    background: #23262f;
+}
+
+button {
+    background: #00e5ff;
+    color: #181a20;
+    border: none;
+    border-radius: 8px;
+    padding: 0.95rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.12s;
+    box-shadow: 0 2px 8px #00e5ff22;
+    letter-spacing: 0.5px;
+}
+
+button:hover, button:focus {
+    background: #00b8cc;
+    transform: translateY(-2px) scale(1.03);
+}
+
+@media (max-width: 500px) {
+    form {
+        max-width: 98vw;
+        padding: 1.2rem 0.7rem 1rem 0.7rem;
+        border-radius: 10px;
+    }
+    h1 {
+        font-size: 1.4rem;
+    }
+}
+    </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register</title>
+  </head>
+  <body>
+    
+    <form id="form" novalidate>
+        <h1>Register</h1>
+      <label for="username">Username:</label>
+      <input type="text" id="username" name="username" required />
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" required />
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password" required />
+
+      <label for="password">Confirm-Password:</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit" id="registerButton">Register</button>
+      <p id="error-message" style="color: red"></p>
+    </form>
+
+    <script type="module">
+  // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { 
+        getAuth, 
+        createUserWithEmailAndPassword  
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+    import { 
+        getFirestore, 
+        collection, 
+        addDoc 
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyC4F9GE0JZpHQM1AG99lk42pWNpVkIu-PI",
+    authDomain: "note-b12e1.firebaseapp.com",
+    projectId: "note-b12e1",
+    storageBucket: "note-b12e1.firebasestorage.app",
+    messagingSenderId: "415836530020",
+    appId: "1:415836530020:web:43f632b8db64554102c671",
+    measurementId: "G-DPKBK9YLEH"
+  };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const usersCollection = collection(db, "users");
+
+      document
+        .querySelector("#form")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+          registerButton.disabled = true;
+          registerButton.innerText = "Registering...";
+
+          //   document.getElementById("error-message").innerHTML = "";
+
+          // Registration logic goes here
+          const username = form.username.value;
+          const email = form.email.value;
+          const password = form.password.value;
+
+          try {
+            // const userCr
+            
+            // after we sign use up on auth
+            const userCred = await createUserWithEmailAndPassword(
+              auth,
+              email,
+              password
+            );
+            // we get there uid from auth
+            const id = userCred.user.uid;
+            // we  save user user info into our firestore database (username, email, uid)
+            const userDocRef = await addDoc(usersCollection, {
+              username,
+              email,
+              uid: id,
+            });
+            alert("Registration successful!");
+          } catch (error) {
+            document.getElementById("error-message").innerHTML = error.message;
+            console.log(error);
+          } finally {
+            registerButton.disabled = false;
+            registerButton.innerText = "Register";
+            window.location.href = "./login.html";
+          }
+        });
+    </script>
+  </body>
+</html>

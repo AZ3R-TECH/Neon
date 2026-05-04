@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    background: #181a20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #00e5ff;
+    font-size: 2.2rem;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+form {
+    background: #23262f;
+    max-width: 420px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    border-radius: 16px;
+    border: 1.5px solid #23262f;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+label {
+    font-size: 1.05rem;
+    color: #fff;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+input {
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid #393e46;
+    font-size: 1.05rem;
+    background: #181a20;
+    color: #fff;
+    margin-bottom: 0.2rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+}
+
+input:focus {
+    border-color: #00e5ff;
+    box-shadow: 0 0 0 2px #00e5ff33;
+    background: #23262f;
+}
+
+button {
+    background: #00e5ff;
+    color: #181a20;
+    border: none;
+    border-radius: 8px;
+    padding: 0.95rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.12s;
+    box-shadow: 0 2px 8px #00e5ff22;
+    letter-spacing: 0.5px;
+}
+
+button:hover, button:focus {
+    background: #00b8cc;
+    transform: translateY(-2px) scale(1.03);
+}
+
+@media (max-width: 500px) {
+    form {
+        max-width: 98vw;
+        padding: 1.2rem 0.7rem 1rem 0.7rem;
+        border-radius: 10px;
+    }
+    h1 {
+        font-size: 1.4rem;
+    }
+}
+</style>
+<body>
+    <form action="" id="loginForm">
+        <h1>Login</h1>
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required />
+  
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required />
+  
+        <button type="submit" id="loginBtn">Login</button>
+        <p id="errorMessage" style="color: red"></p>
+      </form>
+      <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+        apiKey: "AIzaSyC4F9GE0JZpHQM1AG99lk42pWNpVkIu-PI",
+        authDomain: "note-b12e1.firebaseapp.com",
+        projectId: "note-b12e1",
+        storageBucket: "note-b12e1.firebasestorage.app",
+        messagingSenderId: "415836530020",
+        appId: "1:415836530020:web:43f632b8db64554102c671",
+        measurementId: "G-DPKBK9YLEH"
+    };
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+  
+        const loginForm = document.getElementById("loginForm");
+        const errorMessage = document.getElementById("errorMessage");
+  
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            errorMessage.textContent = "";
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Logging in...";
+
+            const email = loginForm.email.value;
+            const password = loginForm.password.value;
+  
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                alert("Login successful");
+                window.location.href = "./index.html";
+                } catch (error) {
+                console.error("Error logging in:", error);
+                errorMessage.innerText = error.message;
+                alert("Login failed");
+                } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerText = "Login";
+                }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+        if (user) {
+          window.location.href = "./index.html";
+        }
+      });
+      </script>
+</body>
+</html>

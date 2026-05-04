@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<style>
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    background: linear-gradient(180deg, #1f2230, #181a20);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    color: #ffffff;
+}
+.header {
+    width: 100%;
+    max-width: 800px;
+    padding: 2rem;
+    box-sizing: border-box;
+    text-align: center;
+    color: #00e5ff;
+}
+.search-box {
+    position: relative;
+    margin-top: 1rem;
+    display: inline-block;
+    background-color: #181a20;
+    border-radius: 8px;
+    padding: 5px;
+}
+.fa-magnifying-glass{
+    align-items: center;
+    font-size: 1.2rem;
+    color: #00e5ff;
+    cursor: pointer;
+    font-size: 1.2rem;
+}
+.fa-circle-xmark {
+    align-items: center;
+    font-size: 1.2rem;
+    color: #00e5ff;
+    cursor: pointer;
+    font-size: 1.2rem;
+    
+}
+#searchInput {
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: none;
+    font-size: 1rem;
+    border: none;
+    outline: none;
+    background-color: #252833;
+    color: #ffffff;
+}
+button {
+    background: #00e5ff;
+    color: #181a20;
+    border: none;
+    border-radius: 8px;
+    padding: 0.95rem 1.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 0.5rem;
+}
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(0,229,255,0.45);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+@media (max-width: 600px) {
+    .header {
+        padding: 1rem;
+    }
+    button {
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        margin: 0 0.25rem;
+    }
+    
+}
+#display {
+    box-sizing: border-box;
+    background: #23262f;
+    max-width: 800px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    border-radius: 16px;
+    border: 1.5px solid #23262f;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}	
+.note-card {
+    background: #2a2d36;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.note-card:hover {
+    transform: translateY(-6px);
+
+box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.55),   /* main depth */
+    0 6px 15px rgba(0, 0, 0, 0.45),    /* close shadow */
+    inset 0 1px 0 rgba(255,255,255,0.05);
+
+transition: 
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+
+cursor: pointer;
+
+}
+.title {
+    color: #00e5ff;
+    margin: 0 0 0.5rem 0;
+}
+</style>
+<body>
+    <header class="header">
+        <h1>Neon notes</h1>
+        <p class="subtitle">Your secure place to store notes online.</p>
+        <div>
+            <button id="Create-btn">Create note</button>
+            <button id="logout-btn">log out</button>
+        </div>
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search notes">
+            <i class="fa-solid fa-circle-xmark" id="clearSearch"></i>
+        </div>
+
+    </header>
+    <h3 id="userStatus"></h3>
+    <div id="display">
+        <div class="note-card">
+            <h1 class="title"></h1>
+            <p class="content"></p>
+        </div>
+    </div>
+</body>
+<script type="module">
+     // Import the functions you need from the SDKs you need
+     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+    import {
+        getFirestore,
+        collection,
+        getDocs,
+        query,
+        where,
+        } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+      import {
+        getAuth,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+      
+
+       // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyC4F9GE0JZpHQM1AG99lk42pWNpVkIu-PI",
+    authDomain: "note-b12e1.firebaseapp.com",
+    projectId: "note-b12e1",
+    storageBucket: "note-b12e1.firebasestorage.app",
+    messagingSenderId: "415836530020",
+    appId: "1:415836530020:web:43f632b8db64554102c671",
+    measurementId: "G-DPKBK9YLEH"
+  };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    async function fetchNotes() {
+        const notesCol = collection(db, 'notes');
+        const notesSnapshot = await getDocs(notesCol);
+        const notesList = notesSnapshot.docs.map(doc => doc.data());
+        return notesList;
+    }
+
+let allNotes = [];
+
+async function displayNotes() {
+    if (!auth.currentUser) return;
+
+    const display = document.getElementById("display");
+    display.innerHTML = "";
+
+    try {
+        const notesCol = collection(db, "notes");
+        const q = query(notesCol, where("uid", "==", auth.currentUser.uid));
+        const snapshot = await getDocs(q);
+
+        if (snapshot.empty) {
+            display.innerHTML = "<p>No notes found.</p>";
+            return;
+        }
+
+        allNotes = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+
+        renderNotes(allNotes);
+
+    } catch (error) {
+        console.error("Error fetching notes:", error);
+    }
+}
+
+function renderNotes(notes) {
+    const display = document.getElementById("display");
+    display.innerHTML = "";
+
+    if (notes.length === 0) {
+        display.innerHTML = "<p>No matching notes.</p>";
+        return;
+    }
+
+    notes.forEach(note => {
+        const noteCard = document.createElement("div");
+        noteCard.className = "note-card";
+
+        noteCard.innerHTML = `
+            <h2 class="title">${note.title}</h2>
+        `;
+
+        noteCard.addEventListener("click", () => {
+            window.location.href = `singlenote.html?id=${note.id}`;
+        });
+
+        display.appendChild(noteCard);
+    });
+}
+
+// document.getElementById("searchInput").addEventListener("input", (e) => {
+//     const searchTerm = e.target.value.toLowerCase();
+
+//     const filteredNotes = allNotes.filter(note =>
+//         note.title.toLowerCase().includes(searchTerm) ||
+//         (note.content && note.content.toLowerCase().includes(searchTerm))
+//     );
+
+//     renderNotes(filteredNotes);
+// });
+
+const searchInput = document.getElementById("searchInput");
+const clearSearch = document.getElementById("clearSearch");
+
+searchInput.addEventListener("input", (e) => {
+    const term = e.target.value.toLowerCase();
+
+    clearSearch.style.opacity = term ? "1" : "0";
+
+    const filtered = allNotes.filter(note =>
+        note.title.toLowerCase().includes(term) ||
+        (note.content && note.content.toLowerCase().includes(term))
+    );
+
+    renderNotes(filtered);
+});
+
+clearSearch.addEventListener("click", () => {
+    searchInput.value = "";
+    clearSearch.style.opacity = "0";
+    renderNotes(allNotes);
+});
+
+
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+        try {
+            await signOut(auth);
+            window.location.href = 'login.html';
+        } catch (error) {
+            console.error('Error signing out:', error);
+        }
+    });
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+        try {
+            await signOut(auth);
+            window.location.href = 'login.html';
+        } catch (error) {
+            console.error('Error signing out:', error);
+        }
+    });
+    document.getElementById('Create-btn').addEventListener('click', () => {
+        window.location.href = 'createnote.html';
+    });
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            document.getElementById('userStatus').innerText = `Welcome: ${user.username || user.email}`;
+            displayNotes();
+        } else {
+            window.location.href = 'login.html';
+        }
+    });
+</script>
+</html>
