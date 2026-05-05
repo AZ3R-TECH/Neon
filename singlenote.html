@@ -175,7 +175,10 @@ button:active {
     <header>
         <div class="header">
             <h1>Note Details</h1>
-            <button id="update-btn">Update Note</button>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button id="update-btn">Update Note</button>
+                <button type="button" onclick="window.location.href='add-note.html'">Back to Add Note</button>
+            </div>
         </div>
         <div id="display">
             <!-- Note details will be displayed here -->

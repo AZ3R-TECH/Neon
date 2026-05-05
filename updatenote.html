@@ -95,7 +95,10 @@
         <label for="note-content">Content</label>
         <textarea id="note-content" name="note-content" rows="10" placeholder="Write your note here..." required></textarea>
 
-        <button type="submit" id="saveBtn">Save Note</button>    
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <button type="submit" id="saveBtn">Save Note</button>
+            <button type="button" id="backBtn" onclick="window.location.href='add-note.html'">Back to Add Note</button>
+        </div>    
     </form>
 </body>
 <script type="module">
@@ -149,7 +152,7 @@
                 alert("Note updated successfully!");
             } else {
                 alert("Note ID is missing.");
-            }window.location.href = "singlenote.html";
+            }window.location.href = `singlenote.html?id=${noteId}`;
         });
 </script>
 </html>

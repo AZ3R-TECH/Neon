@@ -100,19 +100,20 @@ button:hover, button:focus {
     <form id="form" novalidate>
         <h1>Register</h1>
       <label for="username">Username:</label>
-      <input type="text" id="username" name="username" required />
+      <input type="text" id="username" name="username"  />
 
       <label for="email">Email:</label>
-      <input type="email" id="email" name="email" required />
+      <input type="email" id="email" name="email"  />
 
       <label for="password">Password:</label>
-      <input type="password" id="password" name="password" required />
+      <input type="password" id="password" name="password"  />
 
       <label for="password">Confirm-Password:</label>
-      <input type="password" id="password" name="password" required />
+      <input type="password" id="confirm-password" name="password"  />
 
       <button type="submit" id="registerButton">Register</button>
       <p id="error-message" style="color: red"></p>
+      <p style="text-align: center; color: #9fa4b7; margin-top: 1rem;">Already have an account? <button type="button" onclick="window.location.href='login.html'" style="background: none; color: #00e5ff; border: none; cursor: pointer; text-decoration: underline; padding: 0; font-size: 1rem;">Login here</button></p>
     </form>
 
     <script type="module">
@@ -149,46 +150,62 @@ button:hover, button:focus {
 
       const usersCollection = collection(db, "users");
 
+      console.log(auth);
       document
         .querySelector("#form")
         .addEventListener("submit", async function (event) {
           event.preventDefault();
           registerButton.disabled = true;
-          registerButton.innerText = "Registering...";
-
+          
           //   document.getElementById("error-message").innerHTML = "";
 
           // Registration logic goes here
-          const username = form.username.value;
-          const email = form.email.value;
-          const password = form.password.value;
+          const username = document.getElementById("username").value;
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
+          const confirmPassword = document.getElementById("confirm-password").value;
+
+          console.log(username, email, password, confirmPassword);
+
+
+          if(password !== confirmPassword){
+            alert("Passwords do not match.");
+            return;
+          };
+
+
+               
+          if(!username || !email || !password) {
+            alert("Please fill in all fields.");
+            return;
+          };
 
           try {
-            // const userCr
-            
-            // after we sign use up on auth
+        
             const userCred = await createUserWithEmailAndPassword(
               auth,
               email,
               password
             );
-            // we get there uid from auth
+
+            console.log(userCred);
+           
             const id = userCred.user.uid;
-            // we  save user user info into our firestore database (username, email, uid)
+          
             const userDocRef = await addDoc(usersCollection, {
               username,
               email,
               uid: id,
             });
+
             alert("Registration successful!");
-          } catch (error) {
-            document.getElementById("error-message").innerHTML = error.message;
-            console.log(error);
-          } finally {
-            registerButton.disabled = false;
-            registerButton.innerText = "Register";
+
             window.location.href = "./login.html";
-          }
+
+          } catch (error) {
+            // document.getElementById("error-message").innerHTML = error.message;
+            console.log(error.message);
+          } 
         });
     </script>
   </body>
